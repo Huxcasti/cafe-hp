@@ -13,7 +13,10 @@ const groups={ 'Cafés calientes':[['Macchiato 4 oz',150],['Latte 6 oz',200],['L
   function say(msg){$("toast").textContent=msg;$("toast").hidden=false;clearTimeout(say.timer);say.timer=setTimeout(()=>$("toast").hidden=true,5500)}
   function switchTab(t){if(!["menu","tracking","events","rewards","kitchen","admin"].includes(t))return;tab=t;document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s.id!==t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));renderAll();window.scrollTo(0,0)}
   $("nav").onclick=e=>{let b=e.target.closest("[data-tab]");if(b)switchTab(b.dataset.tab)};
-  $("sound").onclick=async()=>{try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();await audio.resume();soundOn=true;beep();$("sound").textContent="🔔 Sonido activado · probar"}catch(e){say("No se pudo activar el sonido.")}};
+  const soundButton=$("sound");if(soundButton)soundButton.hidden=true;
+  function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state!=="running")audio.resume().then(()=>{soundOn=audio.state==="running"}).catch(()=>{});else soundOn=true}catch(e){}}
+  for(const event of ["pointerup","touchend","click","keydown"])document.addEventListener(event,unlockAudio,{capture:true,passive:true});
+  if(soundButton)soundButton.onclick=()=>{unlockAudio();beep()};
   function available(p){return p&&p.active&&Number.isInteger(p.price)&&p.price>0&&(p.stock===null||p.stock>0)}
   const flavors=["Vainilla","Caramelo","Chocolate","Chocolate blanco","Amaretto","Punky Spice","Jengibre","Coco","Avellana (Hazelnut)","Crema irlandesa","Otros (consultar disponibilidad)"];
   const options=(values)=>values.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
